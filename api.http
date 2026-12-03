@@ -1,0 +1,38 @@
+### Saúde da API (pública)
+GET http://localhost:3000/api/health
+
+### Cadastro de doador (público)
+POST http://localhost:3000/api/auth/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Doador Teste",
+  "email": "doador@exemplo.com",
+  "telefone": "11999999999",
+  "senha": "SenhaTeste123"
+}
+
+### Login de administrador (público)
+# @name login
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@conectadoa.com",
+  "senha": "Admin@12345"
+}
+
+###
+@token = {{login.response.body.token}}
+
+### Listar doadores (somente administrador)
+GET http://localhost:3000/api/doadores
+Authorization: Bearer {{token}}
+
+### Listar itens
+GET http://localhost:3000/api/itens
+Authorization: Bearer {{token}}
+
+### Listar doações
+GET http://localhost:3000/api/doacoes
+Authorization: Bearer {{token}}

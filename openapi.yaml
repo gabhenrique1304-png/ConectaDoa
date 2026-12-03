@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: API ConectaDoa
+  version: 1.0.0
+  description: API local para autenticação, cadastro de doadores e registro de doações.
+servers:
+  - url: http://localhost:3000/api
+    description: Ambiente local
+paths:
+  /health:
+    get:
+      summary: Verifica a API e a conexão com o banco
+      responses:
+        '200':
+          description: API e banco disponíveis
+        '500':
+          description: Banco indisponível
+  /auth/cadastro:
+    post:
+      summary: Cadastra uma conta de doador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, email, senha]
+              properties:
+                nome: { type: string, example: Maria da Silva }
+                email: { type: string, format: email, example: maria@email.com }
+                senha: { type: string, format: password, minLength: 8 }
+                telefone: { type: string, example: '14999999999' }
+      responses:
+        '201': { description: Cadastro realizado }
+        '400': { description: Dados inválidos }
+        '409': { description: E-mail já cadastrado }
+  /auth/login:
+    post:
+      summary: Autentica administrador ou doador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, senha]
+              properties:
+                email: { type: string, format: email }
+                senha: { type: string, format: password }
+      responses:
+        '200': { description: Token JWT e dados do usuário }
+        '400': { description: Dados inválidos }
+        '401': { description: Credenciais inválidas }
+  /itens:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Lista os itens disponíveis para doação
+      responses:
+        '200': { description: Lista de itens }
+        '401': { description: Não autenticado }
+  /doadores:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Lista os doadores (somente administrador)
+      responses:
+        '200': { description: Lista de doadores }
+        '401': { description: Não autenticado }
+        '403': { description: Acesso restrito ao administrador }
+  /doacoes:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Lista doações (todas para administrador, próprias para doador)
+      responses:
+        '200': { description: Lista de doações }
+        '401': { description: Não autenticado }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Registra uma doação
+      description: Administradores devem informar id_doador; doadores usam automaticamente o próprio cadastro.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [itens]
+              properties:
+                id_doador: { type: integer, description: Obrigatório para administrador }
+                descricao: { type: string, maxLength: 255 }
+                itens:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [id_item, quantidade]
+                    properties:
+                      id_item: { type: integer }
+                      quantidade: { type: number, exclusiveMinimum: 0 }
+      responses:
+        '201': { description: Doação registrada }
+        '400': { description: Dados inválidos }
+        '401': { description: Não autenticado }
+        '404': { description: Doador não encontrado }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
